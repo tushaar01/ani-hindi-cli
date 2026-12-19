@@ -1,0 +1,164 @@
+.TH "ANI-HINDI-CLI" "1" "December 2026" "ani-hindi-cli" "User Commands"
+.SH NAME
+ani-hindi-cli \- watch Hindi dubbed anime from the commandline
+.SH SYNOPSIS
+.B ani-hindi-cli
+[\fI\,OPTIONS\/\fR] [\fI\,QUERY\/\fR]
+.SH DESCRIPTION
+A shell script to search anime and play Hindi dubbed episodes from the command-line.
+.PD 0
+.P
+.PD
+Search and episode data come from the public AniList API. Video comes from publicly available uploads (for example official YouTube channels) resolved by yt-dlp.
+.PD 0
+.P
+.PD
+Without options the player defaults to mpv (iina on macOS if installed, flatpak mpv or vlc as fallbacks on Linux).
+.SH OPTIONS
+.TP
+\fB\-e | --episode | -r | --range\fR \fI\,<episode>\/\fR
+Specify the episode numbers to watch. If a range is specified, it should be quoted or separated by a non-numeric character (e.g. -). Use 0 for the first available episode and -1 for the last.
+.TP
+\fB\-c | --continue\fR
+Continue watching anime from history.
+.TP
+\fB\-d | --download\fR
+Download episode.
+.TP
+\fB\-D | --delete\fR
+Delete history.
+.TP
+\fB\-l | --logview\fR
+Show logs.
+.TP
+\fB\-h | --help\fR
+Show summary of options.
+.TP
+\fB\-q | --quality\fR \fI\,<best|worst|360|480|720|1080>\/\fR
+Set the video quality. Default quality is best.
+.TP
+\fB\-s | --syncplay\fR
+Watch anime together with friends, using Syncplay (works with mpv only).
+.TP
+\fB\-v | --vlc\fR
+Use VLC as the media player.
+.TP
+\fB\-V | --version\fR
+Show the version of the script.
+.TP
+\fB\-S | --select-nth\fR \fI\,<index>\/\fR
+Selects nth entry.
+.TP
+\fB\-N | --nextep-countdown\fR
+Print a countdown to the next episode of the matching anime. The schedule is the original release schedule from AniList.
+.TP
+\fB\--pick\fR
+Choose between all matching uploads instead of taking the first one.
+.TP
+\fB\--channel\fR \fI\,<regex>\/\fR
+Only accept uploads whose channel name matches the regex (case-insensitive).
+.TP
+\fB\--rofi\fR
+Use rofi instead of fzf for the interactive menu.
+.TP
+\fB\--dmenu\fR
+Use dmenu instead of fzf for the interactive menu.
+.TP
+\fB\--no-detach\fR
+Don't detach the player (useful for in-terminal playback, mpv only).
+.TP
+\fB\--exit-after-play\fR
+Exit the player, and return the player exit code (useful for non interactive scenarios, mpv only).
+.PP
+.SH
+SOURCES
+.PP
+For every episode the script first looks into
+.I $XDG_CONFIG_HOME/ani-hindi-cli/sources.tsv
+(default ~/.config/ani-hindi-cli/sources.tsv). Each line has tab separated fields: AniList id, playlist URL and an optional episode offset (episode = playlist position + offset). Lines starting with # are ignored.
+.PP
+If there is no matching entry, the script searches for "<title> episode <N> hindi dubbed" and keeps results whose title contains the language keyword and the episode number, and which are at least ANI_HINDI_MIN_DURATION seconds long.
+.SH
+ENVIRONMENT VARIABLES
+.PP
+Command-line options take precedence over env vars.
+.TP
+\fBANI_HINDI_LANG\fR
+Dub language keyword used for searching and filtering. Default is hindi.
+.TP
+\fBANI_HINDI_QUALITY\fR
+Video quality, a height such as 1080, or worst/best. Default is best.
+.TP
+\fBANI_HINDI_CHANNEL_FILTER\fR
+Regex for accepted channel names. Default is none.
+.TP
+\fBANI_HINDI_PICK\fR
+1 asks which upload to play, 0 takes the first. Default is 0.
+.TP
+\fBANI_HINDI_SEARCH_DEPTH\fR
+Number of search results to inspect. Default is 15.
+.TP
+\fBANI_HINDI_MIN_DURATION\fR
+Ignore uploads shorter than this many seconds. Default is 600.
+.TP
+\fBANI_HINDI_EXACT\fR
+1 keeps only titles that exactly match the query (case-insensitive). Default is 0.
+.TP
+\fBANI_HINDI_PLAYER\fR
+The player to use. Can be debug (print links), download (equivalent to -d) or any player that can play urls. Default is auto detected.
+.TP
+\fBANI_HINDI_PLAYER_FLAGS\fR
+Extra flags for the player. Default is none.
+.TP
+\fBANI_HINDI_MENU\fR
+Frontend: fzf, rofi, dmenu or any other program. Default is fzf.
+.TP
+\fBANI_HINDI_MENU_FLAGS\fR
+Extra flags for the frontend. Last flag must take prompt as argument. Default is none.
+.TP
+\fBANI_HINDI_DOWNLOAD_DIR\fR
+Directory for downloads. Default is the current dir.
+.TP
+\fBANI_HINDI_TMP_DIR\fR
+Directory where yt-dlp keeps temporary fragments. Default is the current dir.
+.TP
+\fBANI_HINDI_HIST_DIR\fR
+Directory for history. An /ani-hindi-cli subfolder is used for the histfile. Default is $XDG_STATE_HOME if set, $HOME/.local/state if not.
+.TP
+\fBANI_HINDI_CONFIG_DIR\fR
+Directory that holds sources.tsv. Default is $XDG_CONFIG_HOME/ani-hindi-cli.
+.TP
+\fBANI_HINDI_LOG\fR
+1 logs playback with logger, 0 doesn't. Default is 1.
+.TP
+\fBANI_HINDI_DEFAULT_SOURCE\fR
+history (equivalent to -c), everything else means search. Default is search.
+.TP
+\fBANI_HINDI_NO_DETACH\fR
+1 keeps the player attached to the terminal (mpv only). Default is 0.
+.TP
+\fBANI_HINDI_EXIT_AFTER_PLAY\fR
+1 skips the menu after the player exits. Default is 0.
+.PP
+.SH EPISODE SELECTION
+.PP
+Multiple episodes can be chosen using fzf (or alternative frontend's) multi-selection mode. For this refer to their instructions.
+.SH AUTHOR
+.PP
+YASH (https://github.com/tushaar01)
+.SH COPYRIGHT
+.PP
+ani-hindi-cli is licensed under the GNU General Public License v3.0 and is derived from ani-cli.
+.PP
+This program is free software: you can redistribute it and/or modify
+it under the terms of the GNU General Public License as published by
+the Free Software Foundation, either version 3 of the License, or
+(at your option) any later version.
+.PP
+This program is distributed in the hope that it will be useful,
+but WITHOUT ANY WARRANTY; without even the implied warranty of
+MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the
+GNU General Public License for more details.
+.PP
+You should have received a copy of the GNU General Public License
+along with this program. If not, see <http://www.gnu.org/licenses/>.

@@ -1,0 +1,6 @@
+# Copy to ~/.config/ani-hindi-cli/sources.tsv
+# Fields are separated by a TAB:
+# anilist_id <TAB> playlist_url <TAB> offset (optional, episode = playlist position + offset)
+#
+# Example (replace with a real official Hindi dub playlist):
+# 21	https://www.youtube.com/playlist?list=PLxxxxxxxxxxxxxxxx	0
