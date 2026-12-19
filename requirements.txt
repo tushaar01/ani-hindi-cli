@@ -1,0 +1,12 @@
+# ani-hindi-cli requirements
+# One command (tool) per line. ./install.sh reads this file and installs whatever is missing,
+# using the package manager of your system (apt, pacman, dnf, zypper, apk, pkg/Termux, brew).
+# To add a new requirement, just add a line here.
+git
+curl
+jq
+fzf
+mpv
+ffmpeg
+yt-dlp
+tput
