@@ -97,6 +97,7 @@ help_info() {
       ${0##*/} --channel 'muse|animax' demon slayer -e 5-6
       ${0##*/} -e "5 6" doraemon
       ANI_HINDI_SEASON=2 ${0##*/} -e 3 "demon slayer"
+      ANI_HINDI_SKIP_GENERIC=0 ${0##*/} -e 2x3 "demon slayer"
 
 EOF
     exit 0
@@ -225,8 +226,10 @@ ytdl_format_single() {
 filter_uploads() {
     while IFS="$tab" read -r _u_url _u_chan _u_dur _u_title; do
         [ -n "$_u_url" ] || continue
-        [ -z "$1" ] || printf "%s\n" "$_u_title" | grep -qiE "$lang" || continue
-        [ -z "$1" ] || printf "%s\n" "$_u_title" | grep -qiE "$1" || continue
+        if [ -n "$1" ]; then
+            printf "%s\n" "$_u_title" | grep -qiE "$lang" || continue
+            printf "%s\n" "$_u_title" | grep -qiE "$1" || continue
+        fi
         [ -z "$channel_filter" ] || printf "%s\n" "$_u_chan" | grep -qiE "$channel_filter" || continue
         _u_dur="${_u_dur%.*}"
         case "$_u_dur" in
@@ -267,6 +270,8 @@ playlist_source() {
 
 # Generic helper: $1 = site name, $2 = url template ({slug}, {season}, {ep}), $3 = title, $4 = episode (e.g. 2 or 2x3), $5 = optional default season
 generic_source() {
+    [ "${ANI_HINDI_SKIP_GENERIC:-1}" = "1" ] && return 0
+
     _gs_site="$1"
     _gs_tpl="$2"
     _gs_title="$3"
@@ -288,16 +293,21 @@ generic_source() {
     _gs_slug="$(printf "%s" "$_gs_title" | tr '[:upper:]' '[:lower:]' | sed 's/[^a-z0-9]\{1,\}/-/g; s/^-//; s/-$//')"
     _gs_url="$(printf "%s" "$_gs_tpl" | sed "s|{slug}|$_gs_slug|g; s|{season}|$_gs_season|g; s|{ep}|$_gs_ep|g")"
 
+    _gs_code="$("$curl_exe" -sIL --max-time 5 -o /dev/null -w '%{http_code}' "$_gs_url" 2>/dev/null || echo 000)"
+    case "$_gs_code" in
+        200|301|302) ;;
+        *) return 0 ;;
+    esac
+
     echo "Testing: $_gs_url" >&2; "$ytdlp_exe" --simulate "$_gs_url" </dev/null || return 0
     printf "%s\t%s | ? | %s S%sE%s\n" "$_gs_url" "$_gs_site" "$_gs_title" "$_gs_season" "$_gs_ep"
 }
 
 # $1 = episode number (e.g. "2" ya "2x3"), prints every candidate upload, best guess first
 find_sources() {
-    _fs_out="$(playlist_source "$anime_id" "$1")"
+    _fs_out="$(playlist_source "${anime_id:-}" "$1")"
 
-    # 1. Episode & SeasonxEpisode supported templates
-#    [ -z "$_fs_out" ] && _fs_out="$(generic_source "animedekh.lo" "https://animedekh.lo/watch/{slug}/episode-{ep}" "$title_en" "$1")"
+    # 1. Episode & SeasonxEpisode supported templates (disabled by default via ANI_HINDI_SKIP_GENERIC=1)
     [ -z "$_fs_out" ] && _fs_out="$(generic_source "animedekho.tv" "https://animedekho.tv/episode/{slug}-{season}x{ep}/" "$title_en" "$1")"
     [ -z "$_fs_out" ] && _fs_out="$(generic_source "animedekho.app" "https://animedekho.app/episode/{slug}-{season}x{ep}/" "$title_en" "$1")"
     [ -z "$_fs_out" ] && _fs_out="$(generic_source "ani.me" "https://ani.me/watch/{slug}/episode-{ep}" "$title_en" "$1")"
@@ -317,7 +327,7 @@ find_sources() {
 
     # 2. Fallback: YouTube official / search
     [ -z "$_fs_out" ] && _fs_out="$(youtube_source "$title_en" "$1")"
-    [ -z "$_fs_out" ] && [ "$title_ro" != "$title_en" ] && _fs_out="$(youtube_source "$title_ro" "$1")"
+    [ -z "$_fs_out" ] && [ "${title_ro:-}" != "$title_en" ] && _fs_out="$(youtube_source "$title_ro" "$1")"
 
     printf "%s" "$_fs_out"
 }
