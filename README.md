@@ -44,6 +44,8 @@ ani-hindi-cli -d -e 1-3 death note      # download
 ani-hindi-cli --pick -e 2 one piece     # saare matching uploads me se choose
 ani-hindi-cli --channel 'muse|animax' demon slayer
 ani-hindi-cli -c                        # history se continue
+./ani-hindi-cli -e 2x3 "demon slayer"
+ANI_HINDI_SEASON=2 ./ani-hindi-cli -e 3 "demon slayer"
 ani-hindi-cli -N jujutsu kaisen         # next episode countdown
 ```
 
